@@ -1,35 +1,44 @@
 # Email Provider Integration Service
 
-This Email Provider Integration Service is designed to send templated verification emails using various provider APIs like SES, SendGrid, and Mailgun. It normalizes provider-specific responses, handles errors, supports API key rotation, and securely transports data. Additionally, it optionally ingests delivery and bounce webhooks from the providers.
+This service provides integration with major email providers like SES, SendGrid, and Mailgun, allowing for sending templated verification emails.
 
 ## Features
-- Send verification emails via SES/SendGrid/Mailgun API
-- Normalize responses and handle errors from the provider
-- Health check endpoint to monitor service status
-- API key rotation supported
-- Docker support for containerization
-- Environment variables managed via `.env` file
 
-## Technology Stack
-- **Languages:** Python
-- **APIs:** SES, SendGrid, Mailgun
-- **Architecture:** Hexagonal Architecture
-- **Containerization:** Docker
+- Send verification emails through provider APIs.
+- Normalize responses and errors from different providers.
+- Rotate API keys securely.
+- Handle webhook events for delivery and bounces.
 
 ## Getting Started
 
 ### Prerequisites
+
 - Docker
-- Python 3.9+
+- Docker Compose (if required)
 
-### Installation
+### Setup
+
 1. Clone the repository.
-2. Copy `.env.example` to `.env` and fill out the required variables.
-3. Build the Docker image with `docker build -t email-integration-service .`
+2. Copy `.env.example` to `.env` and fill in the necessary credentials.
+3. Build the Docker image:
+   ```bash
+   docker build -t email-provider-service .
+   ```  
+4. Run the service:
+   ```bash
+   docker run -p 8000:8000 --env-file .env email-provider-service
+   ```
 
-### Running the Service
-1. Run the Docker container using: `docker run -p 80:80 email-integration-service`
-2. Access the health check endpoint at `http://localhost:80/health`.
+## Usage
 
-### Running Tests
-- To run tests, execute: `pytest tests/`
+- Access the health check endpoint to verify the service is running:
+  ```
+  http://localhost:8000/health
+  ```
+
+## Testing
+
+Run the included test suite:
+  ```bash
+  pytest tests/
+  ```

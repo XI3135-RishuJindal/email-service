@@ -1,17 +1,25 @@
-# Use official Python image as a parent image
+# Dockerfile for Email Provider Integration Service
+
+# Start with a base Python image
 FROM python:3.9-slim
 
-# Set the working directory in the container
-WORKDIR /usr/src/app
+# Set the working directory
+WORKDIR /app
 
-# Copy the current directory contents into the container at /usr/src/app
-COPY . .
+# Copy the requirements file into the image
+COPY requirements.txt ./
 
-# Install any needed packages specified in requirements.txt
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Make port 80 available to the world outside this container
-EXPOSE 80
+# Copy the rest of the application code
+COPY ./src ./src
 
-# Run health check command
-CMD [ "python", "-m", "http.server" ]
+# Expose the desired port for the application
+EXPOSE 8000
+
+# Define environment variable for the entry point
+ENV PYTHONPATH=${PYTHONPATH}:/app/src
+
+# Run the application
+CMD ["python", "-m", "src.main"]

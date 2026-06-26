@@ -1,31 +1,15 @@
+# Exclude the local environment and unnecessary files
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs
-lib/
-lib64/
-parts/
-sdist/
-var/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Ignore virtual environment directories
-venv/
-ENV/
-env/
-
-# Ignore macOS related files
-.DS_Store
-
-# Ignore environment variables file
+.vscode/
+.idea/
 .env
+.env.local
+.env.test
+node_modules/
+*.log
+*.coverage
+.coverage.*
+.coverage

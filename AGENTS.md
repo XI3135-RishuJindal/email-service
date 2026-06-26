@@ -1,87 +1,79 @@
 ```markdown
 # AGENTS.md
 
-## Email Provider Integration Service
+## Stack
 
-### Stack
+- **Python**: Main programming language.
+- **Flask**: Lightweight web framework for handling requests and webhooks.
+- **Requests**: HTTP client for sending requests to email provider APIs.
+- **Provider SDKs**: Official SDKs for SES, SendGrid, and Mailgun.
+- **SQLAlchemy**: ORM for database operations, used for configuration storage like API keys and logs.
+- **Celery**: Task queue for handling asynchronous email sending and webhook processing.
+- **Gunicorn**: WSGI server for running the Flask application in production.
+- **pytest**: Testing framework to ensure code quality.
+- **docker**: Containerization tool to package application and its dependencies.
+- **GitHub Actions**: Continuous Integration for testing and deployment process.
 
-- **SES/SendGrid/Mailgun API**: For sending templated emails.
-- **HTTPS client (e.g., Axios or Fetch)**: To make network requests.
-- **Provider SDK**: To handle specific provider integrations.
-- **Express (Node.js framework)**: For building the webhook endpoint.
-- **dotenv**: For environment variable management.
-- **Joi or Yup**: To validate environment configurations and webhook payloads.
-- **Node.js with TypeScript**: For writing maintainable and typed server-side code.
-- **Jest**: For running unit tests with a target of 90% coverage.
-
-### Project Structure
+## Project Structure
 
 ```
-Email-Provider-Integration-Service/
-├── src/
-│   ├── config/
-│   │   └── settings.ts            # Configuration and environment variables.
-│   ├── controllers/
-│   │   └── webhookController.ts   # Handles incoming webhooks.
-│   ├── integrations/
-│   │   ├── sesClient.ts           # SES API integration logic.
-│   │   ├── sendgridClient.ts      # SendGrid API integration logic.
-│   │   └── mailgunClient.ts       # Mailgun API integration logic.
-│   ├── middlewares/
-│   │   ├── errorHandler.ts        # Central error handling middleware.
-│   │   └── apiKeyValidator.ts     # Middleware for API key rotation.
-│   ├── models/
-│   │   └── emailTemplate.ts       # Email template model and validation.
-│   ├── services/
-│   │   └── emailService.ts        # Core logic for sending and handling emails.
-│   ├── tests/
-│   │   └── unit/                  # Contains unit tests for each component.
-│   ├── utils/
-│   │   └── responseNormalizer.ts  # Normalizes provider responses/errors.
-│   ├── app.ts                     # Entry point for the application.
-├── .env.example                   # Example environment variables.
-├── Dockerfile                     # Docker setup for containerizing the service.
-├── docker-compose.yml             # Docker Compose file to manage service dependencies if needed.
-├── jest.config.js                 # Configuration file for Jest.
-├── package.json                   # Dependencies and scripts.
-└── tsconfig.json                  # TypeScript configuration.
+email-provider-integration-service/
+├── app/
+│   ├── __init__.py         # Initialize Flask app and configurations
+│   ├── config.py           # Configuration management (secure transport, API keys)
+│   ├── email_clients/      # Contains SES, SendGrid, Mailgun API client handlers
+│   ├── models.py           # Database models for storing configurations and logs
+│   ├── routes.py           # Flask routes including webhook endpoints
+│   ├── tasks.py            # Celery tasks for email operations
+│   └── utils.py            # Utility functions (e.g., response normalization, error handling)
+├── tests/
+│   ├── test_email_clients.py   # Unit tests for email client handlers
+│   ├── test_routes.py          # Unit tests for Flask routes
+│   ├── test_tasks.py           # Unit tests for Celery tasks
+│   └── conftest.py             # pytest fixtures
+├── Dockerfile               # Docker instructions to build application image
+├── docker-compose.yml       # Define and run multi-container Docker applications
+├── requirements.txt         # Python dependencies
+└── tasks.md                 # Breakdown of development tasks from specs
 ```
 
-### Required Workflow
+## Required Workflow
 
-1. **Read Specs**: Thoroughly understand the service responsibilities and capabilities.
-2. **Create tasks.md**: Break down the service responsibilities into concrete development tasks.
-3. **Implement**: Develop each component according to tasks, following coding conventions and project structure.
-4. **Test**: Write comprehensive unit tests using Jest to reach 90% coverage.
-5. **Validate**: Ensure adherence to stack requirements and constraints through code review and testing.
+1. **Read Specs**: Interpret specifications to understand the complete service functionality.
+2. **Create tasks.md**: Break down specifications into actionable development tasks.
+3. **Implement**: Start coding following tasks from tasks.md and scaffolding guidelines.
+4. **Test**: Write and run tests using `pytest` ensuring 90% code coverage.
+5. **Validate**: Confirm implementation meets all specifications and passes tests.
 
-### Coding Conventions
+## Coding Conventions
 
-- **Naming**: Use camelCase for variables/functions, PascalCase for class names, and SCREAMING_SNAKE_CASE for constants.
-- **Style**: Follow Airbnb or Google JavaScript/TypeScript style guide, using ESLint to enforce conventions.
-- **Architecture**: Follow a service-oriented approach with clear separation of concerns per folder (`controllers`, `integrations`, `services`). Business logic should reside in `services`.
+- Follow PEP 8 for Python code style.
+- Functions and variable names should be descriptive and use `snake_case`.
+- Class names should use `CamelCase`.
+- Use environment variables for sensitive information like API keys, never hard-code.
+- Log at appropriate levels (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
 
-### Testing
+## Testing
 
-- **Unit Tests**: Write using Jest for each component, focusing on edge cases and error handling.
-  - Place tests under `src/tests/unit/`.
-  - Achieve at least 90% code coverage and cover main workflow and error scenarios.
-- **Run Tests**: `npm test` should run all unit tests and output coverage metrics.
+- Use `pytest` for writing tests.
+- Aim for at least 90% unit test coverage on email client operations and webhook handling.
+- Mock external API calls using `unittest.mock` or `responses` library.
+- Use `tox` to manage and run tests in isolated environments.
 
-### Docker & CI
+## Docker & CI
 
-- **Dockerfile**:
-  - Use a multi-stage build to optimize image size: Start with a Node.js base image, copy source code, install dependencies, build TypeScript, then copy the production build to a final Node.js image.
-- **docker-compose.yml**: Define services and any necessary dependencies, such as databases if applicable.
-- **CI Pipeline**: Use GitHub Actions or a similar CI tool to automate:
-  - Install dependencies and lint code.
-  - Build and test the code to ensure 90% coverage.
-  - Build Docker image and push to a registry if all checks pass.
+- **Dockerfile**: Multistage builds to optimize the size of the final container image.
+- **docker-compose.yml**: To orchestrate application service, database, and Celery worker.
+- **CI/CD**:
+  - Use GitHub Actions to automate builds and testing.
+  - Workflow should include steps to build Docker image, run tests, and optionally deploy to a staging environment.
+  - Configure webhook notifications for CI status.
 
-### Constraints
+## Constraints
 
-- **Do not** expose unencrypted API keys or sensitive data.
-- **Ensure** all external calls are made over HTTPS.
-- **Always** handle provider-specific error codes and normalize them.
-- **Never** commit `.env` files; use `.env.example` for reference.
+- All API keys and secrets should be handled securely.
+- Ensure idempotency in webhook handling to avoid duplicate processing.
+- Never log sensitive information.
+- Code must be production-ready, ensuring robustness and scalability.
+- Follow best security practices, especially with respect to API key rotation and data transport security.
 ```

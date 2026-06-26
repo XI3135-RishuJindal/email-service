@@ -1,9 +1,11 @@
+import os
 from fastapi.testclient import TestClient
-from interfaces.http_api.health import app
+
+from src.main import app
 
 client = TestClient(app)
 
-def test_health_check():
+def test_read_health():
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy"}
+    assert response.json() == {"status": "Healthy"}

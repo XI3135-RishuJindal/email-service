@@ -1,0 +1,28 @@
+
+project_name/
+│
+├── adapters/                       # Contains the infrastructure, i.e., external APIs
+│   ├── email_provider/             # Email provider API interfaces
+│   └── http/                       # HTTP client adapters
+│
+├── application/                    # Use-cases and business logic
+│   └── services/                   # Service interfaces and implementations
+│
+├── config/                         # Configuration files
+│   ├── __init__.py
+│   ├── settings.py                 # Application settings
+│   └── logging_config.py
+│
+├── domain/                         # Business domain objects
+│
+├── interfaces/                     # Ports and API interfaces
+│   └── http_api/                   # Public API endpoints
+│       └── health.py               # Health check endpoint
+│
+├── tests/                          # Test cases
+│   └── test_health.py              # Tests for the health endpoint
+│
+├── Dockerfile                      # Docker configuration
+├── .dockerignore                   # Docker ignore file
+├── .env.example                    # Environment variables template
+└── README.md                       # Service documentation
